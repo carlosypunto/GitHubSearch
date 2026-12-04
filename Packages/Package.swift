@@ -21,7 +21,7 @@ let package = Package(
         .target(name: "DesignSystem", swiftSettings: strictSettings),
         .target(name: "Presentation", dependencies: ["Domain", "DesignSystem"], swiftSettings: presentationSettings),
         .testTarget(name: "DomainTests", dependencies: ["Domain"], swiftSettings: strictSettings),
-        .testTarget(name: "DataTests", dependencies: ["Data"], swiftSettings: strictSettings),
+        .testTarget(name: "DataTests", dependencies: ["Data"], resources: [.copy("Fixtures")], swiftSettings: strictSettings),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"], swiftSettings: strictSettings),
         .testTarget(name: "PresentationTests", dependencies: ["Presentation"], swiftSettings: presentationSettings),
     ],
