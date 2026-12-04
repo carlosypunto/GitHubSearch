@@ -1,0 +1,42 @@
+# OS X
+.DS_Store
+.Trashes
+*.swp
+
+# Xcode
+build/
+DerivedData/
+*.xcresult
+
+## Swift Package Manager (Xcode-generated schemes and settings, and build output, at any level)
+.swiftpm/
+.build/
+
+## User-specific Xcode settings (project, workspace and packages)
+xcuserdata/
+
+## Xcode Patch
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/project.xcproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+/*.gcno
+**/xcshareddata/WorkspaceSettings.xcsettings
+
+## Obj-C/Swift specific
+*.hmap
+
+## App packaging
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Sensitive data
+secret-config.plist
+.netrc
+
+# Logs and temporary files
+*.log
+*.tmp
