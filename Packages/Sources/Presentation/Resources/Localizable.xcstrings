@@ -1,0 +1,25 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Check your internet connection and try again." : {},
+    "Forks" : {},
+    "GitHub couldn't process this search. Try different terms." : {},
+    "GitHub's search limit was reached. Try again after %@." : {},
+    "GitHub's search limit was reached. Try again in a minute." : {},
+    "Language" : {},
+    "Open issues" : {},
+    "Open on GitHub" : {},
+    "Owner" : {},
+    "Repositories" : {},
+    "Retry" : {},
+    "Search GitHub" : {},
+    "Search GitHub repositories" : {},
+    "Search failed" : {},
+    "Searching…" : {},
+    "Something went wrong. Try again." : {},
+    "Stars" : {},
+    "Type a name, topic or keyword." : {},
+    "Updated" : {}
+  },
+  "version" : "1.0"
+}
