@@ -19,7 +19,7 @@ public struct SearchRepositoriesUseCase: Sendable {
 
     // MARK: - Normalization
 
-    private static func normalize(_ query: String) -> String {
+    public static func normalize(_ query: String) -> String {
         query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 }
