@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Error message with a retry button.
 public struct ErrorView: View {
+    public static let retryButtonIdentifier = "errorView.retry"
+
     private let title: Text
     private let message: Text?
     private let retryTitle: Text
@@ -39,6 +41,7 @@ public struct ErrorView: View {
                 retryTitle
             }
             .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier(ErrorView.retryButtonIdentifier)
         }
     }
 }

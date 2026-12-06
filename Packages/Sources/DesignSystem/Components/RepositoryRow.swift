@@ -5,6 +5,7 @@ public struct RepositoryRow: View {
     private let title: String
     private let description: String?
     private let stars: Int
+    private let starsAccessibilityLabel: Text
     private let language: String?
 
     /// Default Constructor
@@ -12,16 +13,19 @@ public struct RepositoryRow: View {
     ///   - title: title should be already localized by the caller
     ///   - description: description should be already localized by the caller
     ///   - stars: stars should be already localized by the caller
+    ///   - starsAccessibilityLabel: what VoiceOver reads for the stars, should be already localized by the caller
     ///   - language: language should be already localized by the caller
     public init(
         title: String,
         description: String?,
         stars: Int,
+        starsAccessibilityLabel: Text,
         language: String?
     ) {
         self.title = title
         self.description = description
         self.stars = stars
+        self.starsAccessibilityLabel = starsAccessibilityLabel
         self.language = language
     }
 
@@ -39,8 +43,11 @@ public struct RepositoryRow: View {
 
             HStack(spacing: Spacing.medium) {
                 Label(stars.formatted(.number.notation(.compactName)), systemImage: "star")
+                    .accessibilityLabel(starsAccessibilityLabel)
                 if let language {
+                    // VoiceOver reads only the language name
                     Label(language, systemImage: "chevron.left.forwardslash.chevron.right")
+                        .accessibilityLabel(Text(verbatim: language))
                 }
             }
             .font(Typography.caption)
@@ -60,12 +67,14 @@ public struct RepositoryRow: View {
             title: "swiftlang/swift",
             description: "The Swift Programming Language",
             stars: 68_400,
+            starsAccessibilityLabel: Text(verbatim: "68,400 stars"),
             language: "C++"
         )
         RepositoryRow(
             title: "carlosypunto/SearchKit",
             description: nil,
             stars: 1,
+            starsAccessibilityLabel: Text(verbatim: "1 star"),
             language: "Swift"
         )
     }

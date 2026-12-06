@@ -106,6 +106,16 @@ El ViewModel expone estados y errores, nunca textos. Los textos salen del String
 
 La pantalla de detalle usa los datos que ya vienen en la búsqueda (nombre, owner, descripción, estrellas, forks, issues abiertas, lenguaje, fecha de actualización y enlace a GitHub), así que no hace ninguna petición.
 
+### Accesibilidad
+
+Lo básico, sin ampliar el alcance:
+
+- **Dynamic Type**: el DesignSystem usa los estilos de texto del sistema, así que todo escala con el tamaño de letra.
+- **VoiceOver**: cada fila de la lista se lee como un solo elemento. Las estrellas se ven en notación compacta ("68K"), pero VoiceOver lee el número completo con su unidad ("68400 stars", con plural en el String Catalog). El icono del lenguaje no se lee y el nombre del repositorio en el detalle es una cabecera, para saltar a él con el rotor.
+- **Identificadores**: las vistas tienen identificadores de accesibilidad fijos y sin traducir (`AccessibilityID`, en Presentation) para los UI tests. El texto visible cambia con el idioma; el identificador no.
+
+Como DesignSystem no tiene textos propios, la etiqueta de las estrellas le llega ya localizada desde Presentation, igual que el resto de textos de sus componentes. La única excepción es el identificador del botón de reintentar de `ErrorView`: el botón es del componente y un identificador no es un texto que se traduzca.
+
 ### Otras cosas que he dejado simples
 
 Hay algunas partes más que en una app de producción haría de otra forma, pero aquí no compensaban:

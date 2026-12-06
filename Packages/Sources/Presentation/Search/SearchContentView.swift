@@ -18,9 +18,12 @@ struct SearchContentView: View {
             } description: {
                 Text(key: "Type a name, topic or keyword.")
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(AccessibilityID.Search.idle)
 
         case .loading:
             LoadingView(Text(key: "Searching…"))
+                .accessibilityIdentifier(AccessibilityID.Search.loading)
 
         case .loaded(let repositories):
             List(repositories) { repository in
@@ -29,14 +32,19 @@ struct SearchContentView: View {
                         title: repository.fullName,
                         description: repository.description,
                         stars: repository.stars,
+                        starsAccessibilityLabel: Text(key: "\(repository.stars) stars"),
                         language: repository.language
                     )
                 }
+                .accessibilityIdentifier(AccessibilityID.Search.resultRow(repository.fullName))
             }
+            .accessibilityIdentifier(AccessibilityID.Search.results)
 
         case .empty:
             // System view, already localized by SwiftUI.
             ContentUnavailableView.search
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier(AccessibilityID.Search.empty)
 
         case .error(let error):
             ErrorView(
@@ -45,6 +53,8 @@ struct SearchContentView: View {
                 retryTitle: Text(key: "Retry"),
                 retry: onRetry
             )
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(AccessibilityID.Search.error)
         }
     }
 }
