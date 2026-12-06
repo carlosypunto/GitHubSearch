@@ -1,0 +1,5 @@
+# GitHub-hosted labels newer than the pinned actionlint release must be declared here,
+# or actionlint reports them as unknown runner labels.
+self-hosted-runner:
+  labels:
+    - xcode-27

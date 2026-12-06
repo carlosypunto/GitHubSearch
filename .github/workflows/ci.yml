@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - "**/*.md"
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+# A new push to the same branch cancels the run still in progress: only the latest commit matters.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Cheap gate on Linux: if it fails, no macOS minutes are spent.
+  checks:
+    name: Checks (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Layer imports
+        run: bash scripts/ci/check-layer-imports.sh
+
+      - name: String Catalog is valid JSON
+        run: jq empty Packages/Sources/Presentation/Resources/Localizable.xcstrings
+
+      - name: Lint workflows
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.7 -color
+
+  # One job on purpose: splitting build and test across macOS jobs would repeat checkout,
+  # package resolution and compilation, and each job is billed separately.
+  build-and-test:
+    name: Build and unit tests (iOS Simulator)
+    needs: checks
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      WORKSPACE: GitHubSearch.xcworkspace
+      DERIVED_DATA: DerivedData
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      # No simulator needed: a generic destination only compiles.
+      # Building the package scheme alone catches an `import Data` in Presentation that the
+      # app scheme would let through (the app links Data, so the module is on the search path).
+      - name: Build Presentation on its own
+        run: |
+          xcodebuild build \
+            -workspace "$WORKSPACE" \
+            -scheme Presentation \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO
+
+      # The runner image may not ship the simulator used locally, so pick the first available
+      # iPhone of the newest iOS runtime.
+      - name: Pick simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | jq -r '
+            .devices
+            | to_entries
+            | map(select(.key | contains("SimRuntime.iOS")))
+            | sort_by(.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))
+            | reverse
+            | map(.value[] | select(.name | startswith("iPhone")))
+            | first
+            | .udid')
+          if [ -z "$udid" ] || [ "$udid" = "null" ]; then
+            echo "No available iPhone simulator" >&2
+            exit 1
+          fi
+          echo "DESTINATION=id=$udid" >> "$GITHUB_ENV"
+
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -workspace "$WORKSPACE" \
+            -scheme GitHubSearch \
+            -testPlan GitHubSearch \
+            -destination "$DESTINATION" \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Unit tests
+        run: |
+          xcodebuild test-without-building \
+            -workspace "$WORKSPACE" \
+            -scheme GitHubSearch \
+            -testPlan GitHubSearch \
+            -destination "$DESTINATION" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath UnitTests.xcresult
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UnitTests.xcresult
+          path: UnitTests.xcresult
+          retention-days: 7

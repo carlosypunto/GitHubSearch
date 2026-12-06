@@ -41,6 +41,18 @@ Que cada capa sea un target hace que las dependencias las controle `Package.swif
 
 Todo está en Swift 6 con concurrencia estricta.
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) se lanza en cada push y pull request, salvo si solo cambian archivos Markdown. Un push nuevo a la misma rama cancela la ejecución anterior.
+
+Está repartido según las necesidades de cada comprobación, porque los minutos de macOS son los caros:
+
+- **Linux, sin macOS**: un script (`scripts/ci/check-layer-imports.sh`) que falla si una capa importa un módulo que no le toca, que el String Catalog es JSON válido y `actionlint` sobre el workflow. Tarda segundos y, si falla, el job de macOS ni arranca.
+- **macOS sin simulador**: compila el esquema `Presentation` solo, con destino genérico. Es lo que detecta de verdad un `import Data` en Presentation: con el esquema de la app compilaría, porque la app enlaza Data.
+- **macOS con simulador**: `build-for-testing` y `test-without-building` del test plan, en un iPhone del runtime más reciente que tenga la imagen.
+
+Los pasos de macOS van en un solo job: separarlos repetiría el checkout y la compilación, y cada job se factura por separado. Compilar en Linux no es posible: el paquete es solo para iOS.
+
 ## Decisiones
 
 ### iOS 18 como mínimo
