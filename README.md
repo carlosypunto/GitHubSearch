@@ -49,9 +49,11 @@ Está repartido según las necesidades de cada comprobación, porque los minutos
 
 - **Linux, sin macOS**: un script (`scripts/ci/check-layer-imports.sh`) que falla si una capa importa un módulo que no le toca, que el String Catalog es JSON válido y `actionlint` sobre el workflow. Tarda segundos y, si falla, el job de macOS ni arranca.
 - **macOS sin simulador**: compila el esquema `Presentation` solo, con destino genérico. Es lo que detecta de verdad un `import Data` en Presentation: con el esquema de la app compilaría, porque la app enlaza Data.
-- **macOS con simulador**: `build-for-testing` y `test-without-building` del test plan, en un iPhone del runtime más reciente que tenga la imagen.
+- **macOS con simulador**: `build-for-testing` y `test-without-building` del test plan, en un iPhone del runtime más reciente que tenga la imagen. (lo elige `scripts/ci/pick-simulator.sh`).
 
 Los pasos de macOS van en un solo job: separarlos repetiría el checkout y la compilación, y cada job se factura por separado. Compilar en Linux no es posible: el paquete es solo para iOS.
+
+Los UI tests son la excepción y van en un job aparte. Arrancan la app en el simulador y son lo más lento, así que solo se lanzan en pull requests, en los push a `main` y a mano; en un push a otra rama el CI termina en los tests unitarios. El job solo empieza si los unitarios pasan, y si un UI test falla de forma intermitente se puede relanzar solo ese job. El precio es repetir el checkout y la compilación.
 
 ## Decisiones
 

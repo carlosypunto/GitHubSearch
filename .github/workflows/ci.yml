@@ -63,24 +63,8 @@ jobs:
             -derivedDataPath "$DERIVED_DATA" \
             CODE_SIGNING_ALLOWED=NO
 
-      # The runner image may not ship the simulator used locally, so pick the first available
-      # iPhone of the newest iOS runtime.
       - name: Pick simulator
-        run: |
-          udid=$(xcrun simctl list devices available --json | jq -r '
-            .devices
-            | to_entries
-            | map(select(.key | contains("SimRuntime.iOS")))
-            | sort_by(.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))
-            | reverse
-            | map(.value[] | select(.name | startswith("iPhone")))
-            | first
-            | .udid')
-          if [ -z "$udid" ] || [ "$udid" = "null" ]; then
-            echo "No available iPhone simulator" >&2
-            exit 1
-          fi
-          echo "DESTINATION=id=$udid" >> "$GITHUB_ENV"
+        run: echo "DESTINATION=$(bash scripts/ci/pick-simulator.sh)" >> "$GITHUB_ENV"
 
       - name: Build for testing
         run: |
@@ -109,3 +93,51 @@ jobs:
           name: UnitTests.xcresult
           path: UnitTests.xcresult
           retention-days: 7
+
+  # UI tests boot the app in a simulator and are the slowest step, so they only run where a
+  # regression would matter: pull requests, pushes to main and manual runs. A push to any other
+  # branch stops after the unit tests.
+  # Separate job: it only starts if the unit tests pass, and it can be re-run on its own when
+  # a flaky UI test fails. The price is a second checkout and build.
+  ui-tests:
+    name: UI tests (iOS Simulator)
+    needs: build-and-test
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      WORKSPACE: GitHubSearch.xcworkspace
+      DERIVED_DATA: DerivedData
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick simulator
+        run: echo "DESTINATION=$(bash scripts/ci/pick-simulator.sh)" >> "$GITHUB_ENV"
+
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -workspace "$WORKSPACE" \
+            -scheme GitHubSearch \
+            -testPlan GitHubSearchUITests \
+            -destination "$DESTINATION" \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: UI tests
+        run: |
+          xcodebuild test-without-building \
+            -workspace "$WORKSPACE" \
+            -scheme GitHubSearch \
+            -testPlan GitHubSearchUITests \
+            -destination "$DESTINATION" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath UITests.xcresult
+
+      # The result bundle holds the screenshots and the accessibility hierarchy at the failure.
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UITests.xcresult
+          path: UITests.xcresult
