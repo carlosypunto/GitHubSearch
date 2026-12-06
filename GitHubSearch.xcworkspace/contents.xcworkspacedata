@@ -2,6 +2,9 @@
 <Workspace
    version = "1.0">
    <FileRef
+      location = "group:GitHubSearchUITests.xctestplan">
+   </FileRef>
+   <FileRef
       location = "group:GitHubSearch.xctestplan">
    </FileRef>
    <FileRef

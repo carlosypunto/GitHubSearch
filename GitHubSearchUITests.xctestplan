@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "8F3C2A51-6B1E-4D7A-9C2E-5A0B7E4D1F23",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:GitHubSearch.xcodeproj",
+        "identifier" : "078AE69F30C486D2003A1A5C",
+        "name" : "GitHubSearchUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
