@@ -29,8 +29,8 @@ jobs:
       - name: Layer imports
         run: bash scripts/ci/check-layer-imports.sh
 
-      - name: String Catalog is valid JSON
-        run: jq empty Packages/Sources/Presentation/Resources/Localizable.xcstrings
+      - name: String Catalog is valid and translated
+        run: bash scripts/ci/check-string-catalog.sh
 
       - name: Lint workflows
         run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.7 -color
