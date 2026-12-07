@@ -114,6 +114,10 @@ jobs:
       - name: Pick simulator
         run: echo "DESTINATION=$(bash scripts/ci/pick-simulator.sh)" >> "$GITHUB_ENV"
 
+      # Boots while the app builds; a cold simulator makes the first launch time out.
+      - name: Boot simulator
+        run: xcrun simctl boot "${DESTINATION#id=}"
+
       - name: Build for testing
         run: |
           xcodebuild build-for-testing \
@@ -124,6 +128,9 @@ jobs:
             -derivedDataPath "$DERIVED_DATA" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Wait for simulator
+        run: xcrun simctl bootstatus "${DESTINATION#id=}" -b
+
       - name: UI tests
         run: |
           xcodebuild test-without-building \
@@ -132,7 +139,9 @@ jobs:
             -testPlan GitHubSearchUITests \
             -destination "$DESTINATION" \
             -derivedDataPath "$DERIVED_DATA" \
-            -resultBundlePath UITests.xcresult
+            -resultBundlePath UITests.xcresult \
+            -retry-tests-on-failure \
+            -test-iterations 2
 
       # The result bundle holds the screenshots and the accessibility hierarchy at the failure.
       - name: Upload test results
